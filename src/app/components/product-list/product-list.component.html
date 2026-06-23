@@ -1,0 +1,25 @@
+<section class="panel">
+  <div class="panel-title">
+    <h2>Product List</h2>
+    <span>{{ products.length }} items</span>
+  </div>
+
+  <article
+    class="product-row"
+    *ngFor="let product of products"
+    [class.active]="product.id === selectedProductId">
+    <button class="product-main" type="button" (click)="productSelected.emit(product)">
+      <img [src]="product.imageUrl" [alt]="product.name">
+      <span>
+        <strong>{{ product.name }}</strong>
+        <small>{{ product.category }}</small>
+        <small>Total: {{ getItemPreviewTotal(product) | currency:'EGP':'symbol':'1.0-0' }}</small>
+      </span>
+    </button>
+
+    <div class="product-actions">
+      <span>{{ product.price | currency:'EGP':'symbol':'1.0-0' }}</span>
+      <button type="button" (click)="productAdded.emit(product)">Add</button>
+    </div>
+  </article>
+</section>
