@@ -1,0 +1,45 @@
+<section class="panel">
+  <div class="panel-title">
+    <h2>Shopping Cart</h2>
+    <span>{{ items.length }} selected</span>
+  </div>
+
+  <p class="empty" *ngIf="items.length === 0">Cart is empty.</p>
+
+  <article class="cart-item" *ngFor="let item of items">
+    <div class="item-heading">
+      <strong>{{ item.product.name }}</strong>
+      <button type="button" (click)="removeItem(item.product.id)">Remove</button>
+    </div>
+
+    <label>
+      Amount
+      <input
+        type="number"
+        min="1"
+        [(ngModel)]="item.count"
+        (ngModelChange)="updateAmount(item)">
+    </label>
+
+    <div class="line-total">
+      <span>Item total (price x count)</span>
+      <strong>{{ cartService.getItemTotal(item) | currency:'EGP':'symbol':'1.0-0' }}</strong>
+    </div>
+
+    <div class="line-total muted">
+      <span>After {{ item.product.discount }}% discount</span>
+      <strong>{{ cartService.getItemTotalAfterDiscount(item) | currency:'EGP':'symbol':'1.0-0' }}</strong>
+    </div>
+  </article>
+
+  <div class="totals" *ngIf="items.length > 0">
+    <div>
+      <span>Total before discount</span>
+      <strong>{{ cartService.getTotalBeforeDiscount() | currency:'EGP':'symbol':'1.0-0' }}</strong>
+    </div>
+    <div class="grand-total">
+      <span>Total after discount</span>
+      <strong>{{ cartService.getTotalAfterDiscount() | currency:'EGP':'symbol':'1.0-0' }}</strong>
+    </div>
+  </div>
+</section>

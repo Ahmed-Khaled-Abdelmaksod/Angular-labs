@@ -1,0 +1,25 @@
+<main class="app-shell">
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Angular shopping assignment</p>
+      <h1>Shopping Cart</h1>
+    </div>
+    <span class="cart-pill">Products: {{ products.length }}</span>
+  </header>
+
+  <section class="shop-layout">
+    <app-product-list
+      [products]="products"
+      [selectedProductId]="selectedProduct?.id"
+      (productSelected)="selectProduct($event)"
+      (productAdded)="addToCart($event)">
+    </app-product-list>
+
+    <app-product-details
+      [product]="selectedProduct"
+      (productAdded)="addToCart($event)">
+    </app-product-details>
+
+    <app-shopping-cart></app-shopping-cart>
+  </section>
+</main>

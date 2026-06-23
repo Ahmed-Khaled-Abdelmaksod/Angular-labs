@@ -1,0 +1,29 @@
+<section class="panel" *ngIf="product; else emptyState">
+  <img class="details-image" [src]="product.imageUrl" [alt]="product.name">
+
+  <div class="details-body">
+    <p class="category">{{ product.category }}</p>
+    <h2>{{ product.name }}</h2>
+    <p class="description">{{ product.description }}</p>
+
+    <div class="price-grid">
+      <span>Price</span>
+      <strong>{{ product.price | currency:'EGP':'symbol':'1.0-0' }}</strong>
+
+      <span>Discount</span>
+      <strong>{{ product.discount }}%</strong>
+
+      <span>After discount</span>
+      <strong>{{ getPriceAfterDiscount(product) | currency:'EGP':'symbol':'1.0-0' }}</strong>
+    </div>
+
+    <button type="button" (click)="productAdded.emit(product)">Add to cart</button>
+  </div>
+</section>
+
+<ng-template #emptyState>
+  <section class="panel empty">
+    <h2>Product Details</h2>
+    <p>Select a product to view details.</p>
+  </section>
+</ng-template>
