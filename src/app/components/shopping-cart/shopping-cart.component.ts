@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CartItem } from '../../models/cart-item';
-import { CartService } from '../../services/cart.service';
+import { ProductCartService } from '../../services/cart.service';
 
 @Component({
   selector: 'app-shopping-cart',
@@ -12,10 +12,10 @@ import { CartService } from '../../services/cart.service';
   styleUrl: './shopping-cart.component.css'
 })
 export class ShoppingCartComponent {
-  constructor(public cartService: CartService) {}
+  constructor(public cartService: ProductCartService) {}
 
   get items(): CartItem[] {
-    return this.cartService.getItems();
+    return this.cartService.items();
   }
 
   updateAmount(item: CartItem): void {

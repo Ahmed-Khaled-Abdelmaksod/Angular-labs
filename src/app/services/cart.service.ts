@@ -1,56 +1,68 @@
-import { Injectable } from '@angular/core';
+import { Injectable, computed, signal } from '@angular/core';
 import { CartItem } from '../models/cart-item';
 import { Product } from '../models/product';
 
 @Injectable({
   providedIn: 'root'
 })
-export class CartService {
-  private readonly items: CartItem[] = [];
+export class ProductCartService {
+  private readonly itemsSignal = signal<CartItem[]>([]);
+
+  readonly items = computed(() => this.itemsSignal());
+  readonly itemCount = computed(() => this.itemsSignal().length);
+  readonly totalBeforeDiscount = computed(() =>
+    this.itemsSignal().reduce((total, item) => total + this.getItemTotal(item), 0)
+  );
+  readonly totalAfterDiscount = computed(() =>
+    this.itemsSignal().reduce((total, item) => total + this.getItemTotalAfterDiscount(item), 0)
+  );
 
   getItems(): CartItem[] {
-    return this.items;
+    return this.itemsSignal();
   }
 
   addToCart(product: Product): void {
-    const existingItem = this.items.find((item) => item.product.id === product.id);
+    this.itemsSignal.update((items) => {
+      const existingItem = items.find((item) => item.product.id === product.id);
 
-    if (existingItem) {
-      existingItem.count++;
-      console.log(`${product.name} quantity increased to ${existingItem.count}`);
-      console.log('Current cart:', this.items);
-      return;
-    }
+      if (existingItem) {
+        existingItem.count++;
+        console.log(`${product.name} quantity increased to ${existingItem.count}`);
+        return [...items];
+      }
 
-    this.items.push({
-      product,
-      count: 1
+      console.log(`${product.name} added to cart`);
+      return [...items, { product, count: 1 }];
     });
 
-    console.log(`${product.name} added to cart`);
-    console.log('Current cart:', this.items);
+    console.log('Current cart:', this.itemsSignal());
   }
 
   updateCount(productId: number, count: number): void {
-    const item = this.items.find((cartItem) => cartItem.product.id === productId);
+    const normalizedCount = Math.max(1, Math.floor(count || 1));
 
+    this.itemsSignal.update((items) =>
+      items.map((item) =>
+        item.product.id === productId ? { ...item, count: normalizedCount } : item
+      )
+    );
+
+    const item = this.itemsSignal().find((cartItem) => cartItem.product.id === productId);
+    if (item) {
+      console.log(`${item.product.name} quantity updated to ${item.count}`);
+      console.log('Current cart:', this.itemsSignal());
+    }
+  }
+
+  removeItem(productId: number): void {
+    const item = this.itemsSignal().find((cartItem) => cartItem.product.id === productId);
     if (!item) {
       return;
     }
 
-    item.count = Math.max(1, Math.floor(count || 1));
-    console.log(`${item.product.name} quantity updated to ${item.count}`);
-    console.log('Current cart:', this.items);
-  }
-
-  removeItem(productId: number): void {
-    const index = this.items.findIndex((item) => item.product.id === productId);
-
-    if (index !== -1) {
-      console.log(`${this.items[index].product.name} removed from cart`);
-      this.items.splice(index, 1);
-      console.log('Current cart:', this.items);
-    }
+    this.itemsSignal.update((items) => items.filter((cartItem) => cartItem.product.id !== productId));
+    console.log(`${item.product.name} removed from cart`);
+    console.log('Current cart:', this.itemsSignal());
   }
 
   getItemTotal(item: CartItem): number {
@@ -63,10 +75,10 @@ export class CartService {
   }
 
   getTotalBeforeDiscount(): number {
-    return this.items.reduce((total, item) => total + this.getItemTotal(item), 0);
+    return this.totalBeforeDiscount();
   }
 
   getTotalAfterDiscount(): number {
-    return this.items.reduce((total, item) => total + this.getItemTotalAfterDiscount(item), 0);
+    return this.totalAfterDiscount();
   }
 }

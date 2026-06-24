@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, Signal, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Product } from '../../models/product';
 
@@ -10,8 +10,8 @@ import { Product } from '../../models/product';
   styleUrl: './product-list.component.css'
 })
 export class ProductListComponent {
-  @Input() products: Product[] = [];
-  @Input() selectedProductId?: number;
+  @Input() products: Signal<Product[]> = signal<Product[]>([]);
+  @Input() selectedProductId: Signal<number | undefined> = signal<number | undefined>(undefined);
   @Output() productSelected = new EventEmitter<Product>();
   @Output() productAdded = new EventEmitter<Product>();
 
