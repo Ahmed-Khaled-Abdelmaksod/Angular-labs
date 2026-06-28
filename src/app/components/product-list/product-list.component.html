@@ -20,6 +20,8 @@
     <div class="product-actions">
       <span>{{ product.price | currency:'EGP':'symbol':'1.0-0' }}</span>
       <button type="button" (click)="productAdded.emit(product)">Add</button>
+      <button type="button" (click)="editRequested.emit(product)">Edit</button>
+      <button type="button" (click)="deleteRequested.emit(product)">Delete</button>
     </div>
   </article>
 </section>

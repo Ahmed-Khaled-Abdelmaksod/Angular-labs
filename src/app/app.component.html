@@ -4,21 +4,64 @@
       <p class="eyebrow">Angular shopping assignment</p>
       <h1>Shopping Cart</h1>
     </div>
-  <span class="cart-pill">Products: {{ products().length }}</span>
-</header>
+    <span class="cart-pill">Products: {{ products().length }}</span>
+  </header>
 
-<section class="shop-layout">
-  <app-product-list
-    [products]="products"
-    [selectedProductId]="selectedProductId"
-    (productSelected)="selectProduct($event)"
-    (productAdded)="addToCart($event)">
-  </app-product-list>
+  <section class="panel">
+    <div class="panel-title">
+      <h2>{{ editingProductId ? 'Edit Product' : 'Add Product' }}</h2>
+      <button type="button" (click)="startAddProduct()">New Product</button>
+    </div>
 
-  <app-product-details
-    [product]="selectedProduct()"
-    (productAdded)="addToCart($event)">
-  </app-product-details>
+    <form [formGroup]="productForm" (ngSubmit)="submitProduct()">
+      <div class="form-grid">
+        <label>
+          Name
+          <input formControlName="name" placeholder="Product name" />
+        </label>
+        <label>
+          Category
+          <input formControlName="category" placeholder="Category" />
+        </label>
+        <label>
+          Price
+          <input type="number" formControlName="price" min="0" />
+        </label>
+        <label>
+          Discount (%)
+          <input type="number" formControlName="discount" min="0" />
+        </label>
+        <label>
+          Image URL
+          <input formControlName="imageUrl" placeholder="https://..." />
+        </label>
+        <label>
+          Description
+          <textarea formControlName="description" rows="3"></textarea>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit">{{ editingProductId ? 'Save Changes' : 'Add Product' }}</button>
+        <button type="button" (click)="startAddProduct()">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="shop-layout">
+    <app-product-list
+      [products]="products"
+      [selectedProductId]="selectedProductId"
+      (productSelected)="selectProduct($event)"
+      (productAdded)="addToCart($event)"
+      (editRequested)="startEditProduct($event)"
+      (deleteRequested)="deleteProduct($event)">
+    </app-product-list>
+
+    <app-product-details
+      [product]="selectedProduct()"
+      (productAdded)="addToCart($event)">
+    </app-product-details>
 
     <app-shopping-cart></app-shopping-cart>
   </section>
